@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RoboArmControl.ViewModels"
+             xmlns:models="clr-namespace:RoboArmControl.Models"
+             x:Class="RoboArmControl.MainPage"
+             x:DataType="vm:ArmViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light=#F3F4F8, Dark=#111215}">
+
+    <ContentPage.Resources>
+        <x:Double x:Key="TitleSize">30</x:Double>
+        <x:Double x:Key="StatusSize">15</x:Double>
+        <x:Double x:Key="CardTitleSize">17</x:Double>
+        <x:Double x:Key="CaptionSize">13</x:Double>
+        <x:Double x:Key="SmallSize">11</x:Double>
+        <x:Double x:Key="ValueSize">20</x:Double>
+        <x:Double x:Key="ButtonHeight">50</x:Double>
+        <x:Double x:Key="ButtonFont">14</x:Double>
+        <x:Double x:Key="RoundSize">40</x:Double>
+        <x:Int32 x:Key="RoundCorner">20</x:Int32>
+        <x:Double x:Key="RoundFont">20</x:Double>
+        <x:Double x:Key="JointMinHeight">0</x:Double>
+        <Thickness x:Key="CardPadding">18,14</Thickness>
+        <Thickness x:Key="RangePadding">50,0</Thickness>
+
+        <Color x:Key="Accent">#4F6BED</Color>
+        <Color x:Key="Danger">#E5484D</Color>
+
+        <OnPlatform x:Key="MonoFont" x:TypeArguments="x:String">
+            <On Platform="Android" Value="monospace" />
+            <On Platform="iOS, MacCatalyst" Value="Menlo" />
+            <On Platform="WinUI" Value="Consolas" />
+        </OnPlatform>
+
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=White, Dark=#1C1D21}" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 18" />
+            <Setter Property="Padding" Value="{DynamicResource CardPadding}" />
+            <Setter Property="Shadow">
+                <Shadow Brush="Black" Opacity="0.06" Radius="12" Offset="0,4" />
+            </Setter>
+        </Style>
+
+        <Style x:Key="Caption" TargetType="Label">
+            <Setter Property="FontSize" Value="{DynamicResource CaptionSize}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}" />
+        </Style>
+
+        <Style x:Key="Section" TargetType="Label">
+            <Setter Property="FontSize" Value="{DynamicResource CaptionSize}" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}" />
+            <Setter Property="Margin" Value="6,10,0,0" />
+        </Style>
+
+        <Style x:Key="MainButton" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="HeightRequest" Value="{DynamicResource ButtonHeight}" />
+            <Setter Property="FontSize" Value="{DynamicResource ButtonFont}" />
+        </Style>
+
+        <Style x:Key="SoftButton" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#E8ECFD, Dark=#262A3D}" />
+            <Setter Property="TextColor" Value="{StaticResource Accent}" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="HeightRequest" Value="{DynamicResource ButtonHeight}" />
+            <Setter Property="FontSize" Value="{DynamicResource ButtonFont}" />
+        </Style>
+
+        <Style x:Key="DangerButton" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#FDECEC, Dark=#3A1E20}" />
+            <Setter Property="TextColor" Value="{StaticResource Danger}" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="HeightRequest" Value="{DynamicResource ButtonHeight}" />
+            <Setter Property="FontSize" Value="{DynamicResource ButtonFont}" />
+        </Style>
+
+        <Style x:Key="RoundButton" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#F1F3F9, Dark=#2A2C33}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light=#1F2937, Dark=White}" />
+            <Setter Property="FontSize" Value="{DynamicResource RoundFont}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RoundCorner}" />
+            <Setter Property="WidthRequest" Value="{DynamicResource RoundSize}" />
+            <Setter Property="HeightRequest" Value="{DynamicResource RoundSize}" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <Grid x:Name="Root" Padding="24" ColumnSpacing="28" RowSpacing="12" MaximumWidthRequest="1200">
+
+            <Grid x:Name="Header" ColumnDefinitions="*,Auto" Margin="2,0,2,10">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="RoboArm" FontSize="{DynamicResource TitleSize}" FontAttributes="Bold" />
+                    <HorizontalStackLayout Spacing="8">
+                        <Ellipse Fill="{Binding StatusBrush}" WidthRequest="10" HeightRequest="10"
+                                 VerticalOptions="Center" />
+                        <Label Text="{Binding StatusText}" Style="{StaticResource Caption}" FontSize="{DynamicResource StatusSize}" />
+                        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                                           Color="{StaticResource Accent}" HeightRequest="16" WidthRequest="16" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+                <Button Grid.Column="1" Text="{Binding ScanButtonText}" Command="{Binding ScanCommand}"
+                        IsVisible="{Binding IsNotConnected}" Style="{StaticResource MainButton}"
+                        Padding="24,0" VerticalOptions="Center" />
+                <Button Grid.Column="1" Text="Відключити" Command="{Binding DisconnectCommand}"
+                        IsVisible="{Binding IsConnected}" Style="{StaticResource SoftButton}"
+                        Padding="24,0" VerticalOptions="Center" />
+            </Grid>
+
+            <VerticalStackLayout x:Name="LeftPanel" Spacing="12">
+                <Label Text="КЕРУВАННЯ" Style="{StaticResource Section}" />
+
+                <Border Style="{StaticResource Card}" Padding="8" IsVisible="{Binding IsNotConnected}">
+                    <CollectionView ItemsSource="{Binding Devices}" SelectionMode="Single"
+                                    SelectedItem="{Binding SelectedDevice}" HeightRequest="90">
+                        <CollectionView.EmptyView>
+                            <Label Text="Увімкніть руку і натисніть «Підключити»" Style="{StaticResource Caption}"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:DeviceItem">
+                                <Grid Padding="12,10" ColumnDefinitions="*,Auto">
+                                    <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="16" VerticalOptions="Center" />
+                                    <Label Grid.Column="1" Text="{Binding RssiText}" Style="{StaticResource Caption}"
+                                           VerticalOptions="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Border>
+
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10"
+                     >
+                    <Button Grid.ColumnSpan="2" Text="Додому" Command="{Binding HomeCommand}"
+                            Style="{StaticResource MainButton}" />
+                    <Button Grid.Row="1" Text="Відкрити захват" Command="{Binding OpenCommand}"
+                            Style="{StaticResource SoftButton}" />
+                    <Button Grid.Row="1" Grid.Column="1" Text="Закрити захват" Command="{Binding CloseCommand}"
+                            Style="{StaticResource SoftButton}" />
+                </Grid>
+
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="6">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Швидкість руху" FontSize="{DynamicResource CardTitleSize}" FontAttributes="Bold" />
+                            <Label Grid.Column="1" Text="{Binding SpeedText}" Style="{StaticResource Caption}"
+                                   FontSize="{DynamicResource StatusSize}" VerticalOptions="Center" />
+                        </Grid>
+                        <Slider Maximum="10" Minimum="1" Value="{Binding SpeedLevel}"
+                                MinimumTrackColor="{StaticResource Accent}"
+                                MaximumTrackColor="{AppThemeBinding Light=#DDE1EA, Dark=#3A3D46}"
+                                ThumbColor="{StaticResource Accent}" />
+                        <Grid ColumnDefinitions="*,*">
+                            <Label Text="Повільно" Style="{StaticResource Caption}" FontSize="{DynamicResource SmallSize}" />
+                            <Label Grid.Column="1" Text="Швидко" Style="{StaticResource Caption}" FontSize="{DynamicResource SmallSize}"
+                                   HorizontalOptions="End" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10"
+                     >
+                    <Button Text="Стан" Command="{Binding StatusCommand}" Style="{StaticResource SoftButton}" />
+                    <Button Grid.Column="1" Text="Відпустити всі" Command="{Binding StopCommand}"
+                            Style="{StaticResource DangerButton}" />
+                </Grid>
+
+                <Button Text="{Binding LogButtonText}" Command="{Binding ToggleLogCommand}"
+                        BackgroundColor="Transparent" TextColor="{StaticResource Accent}" />
+
+                <VerticalStackLayout Spacing="10" IsVisible="{Binding ShowLog}">
+                    <Border BackgroundColor="#16171B" StrokeThickness="0" StrokeShape="RoundRectangle 18"
+                            Padding="14" HeightRequest="240">
+                        <CollectionView ItemsSource="{Binding Lines}" ItemsUpdatingScrollMode="KeepLastItemInView">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="models:TerminalLine">
+                                    <Label FontFamily="{StaticResource MonoFont}" FontSize="12" Margin="0,2">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{Binding TimeText}" TextColor="#6B7280" />
+                                                <Span Text="{Binding Body}" TextColor="{Binding Color}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </Border>
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                        <Border Style="{StaticResource Card}" Padding="12,0">
+                            <Entry Placeholder="Команда, напр. servo 1 60" Text="{Binding InputText}"
+                                   ReturnCommand="{Binding SendCommand}" FontFamily="{StaticResource MonoFont}" />
+                        </Border>
+                        <Button Grid.Column="1" Text="Надіслати" Command="{Binding SendCommand}"
+                                Style="{StaticResource MainButton}" Padding="16,0" />
+                        <Button Grid.Column="2" Text="Очистити" Command="{Binding ClearCommand}"
+                                Style="{StaticResource SoftButton}" Padding="16,0" />
+                    </Grid>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="RightPanel" Spacing="6"
+                                >
+                <Label Text="СУГЛОБИ" Style="{StaticResource Section}" />
+                <FlexLayout x:Name="JointsFlex" Wrap="Wrap" Direction="Row" AlignItems="Start"
+                            BindableLayout.ItemsSource="{Binding Joints}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:JointViewModel">
+                            <Border Style="{StaticResource Card}" Margin="0,5" MinimumHeightRequest="{DynamicResource JointMinHeight}">
+                                <VerticalStackLayout Spacing="10" VerticalOptions="Center">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <VerticalStackLayout Spacing="2">
+                                            <Label Text="{Binding Title}" FontSize="{DynamicResource CardTitleSize}" FontAttributes="Bold" />
+                                            <Label Text="{Binding Hint}" Style="{StaticResource Caption}" />
+                                        </VerticalStackLayout>
+                                        <Border Grid.Column="1" StrokeThickness="0" Padding="12,4" VerticalOptions="Center"
+                                                StrokeShape="RoundRectangle 12"
+                                                BackgroundColor="{AppThemeBinding Light=#E8ECFD, Dark=#262A3D}">
+                                            <Label Text="{Binding ValueText}" FontSize="{DynamicResource ValueSize}" FontAttributes="Bold"
+                                                   TextColor="{StaticResource Accent}" />
+                                        </Border>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                        <Button Text="−" Command="{Binding Decrease}" Style="{StaticResource RoundButton}" />
+                                        <Slider Grid.Column="1" Maximum="{Binding Max}" Minimum="{Binding Min}"
+                                                Value="{Binding Value}" VerticalOptions="Center"
+                                                MinimumTrackColor="{StaticResource Accent}"
+                                                MaximumTrackColor="{AppThemeBinding Light=#DDE1EA, Dark=#3A3D46}"
+                                                ThumbColor="{StaticResource Accent}" />
+                                        <Button Grid.Column="2" Text="+" Command="{Binding Increase}"
+                                                Style="{StaticResource RoundButton}" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,*" Padding="{DynamicResource RangePadding}">
+                                        <Label Text="{Binding MinText}" Style="{StaticResource Caption}" FontSize="{DynamicResource SmallSize}" />
+                                        <Label Grid.Column="1" Text="{Binding MaxText}" Style="{StaticResource Caption}"
+                                               FontSize="{DynamicResource SmallSize}" HorizontalOptions="End" />
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
+            </VerticalStackLayout>
+
+        </Grid>
+    </ScrollView>
+</ContentPage>
